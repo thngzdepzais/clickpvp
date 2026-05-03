@@ -35,7 +35,6 @@
             messagingSenderId: "563660970181",
             appId: "1:563660970181:web:eb1be905b034e18543b8ac"
         };
-        // -----------------------------------------------------------
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
@@ -44,7 +43,7 @@
         if (!myName) {
             myName = prompt("Tên bạn là gì để đua TOP?");
             if (myName) localStorage.setItem('username', myName);
-            else myName = "Người lạ";
+            else myName = "Người lạ " + Math.floor(Math.random() * 100);
         }
         document.getElementById('welcome').innerText = "Chào " + myName + "!";
 
