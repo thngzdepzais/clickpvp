@@ -2,85 +2,66 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Máy Đếm Click</title>
+    <title>Click PVP - Leaderboard</title>
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            background-color: #f0f2f5;
-            margin: 0;
-        }
-        .container {
-            text-align: center;
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        h1 { color: #333; }
-        #count {
-            font-size: 80px;
-            font-weight: bold;
-            color: #007bff;
-            margin: 20px 0;
-        }
-        button {
-            padding: 15px 30px;
-            font-size: 20px;
-            cursor: pointer;
-            background-color: #28a745;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            transition: 0.2s;
-        }
+        body { font-family: sans-serif; text-align: center; background: #f0f2f5; padding-top: 50px; }
+        .container { background: white; display: inline-block; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #welcome { color: #333; }
+        button { padding: 20px 40px; font-size: 20px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 10px; transition: 0.2s; }
         button:active { transform: scale(0.95); }
-        .reset-btn {
-            margin-top: 15px;
-            background-color: #dc3545;
-            font-size: 14px;
-            padding: 8px 15px;
-        }
+        .leaderboard { margin-top: 30px; text-align: left; width: 250px; margin-left: auto; margin-right: auto; }
+        .player { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 18px; }
     </style>
 </head>
 <body>
-
     <div class="container">
-        <h1>Bấm đi chờ chi!</h1>
-        <div id="count">0</div>
-        <button onclick="increment()">CLICK VÀO ĐÂY</button>
-        <br>
-        <button class="reset-btn" onclick="reset()">Reset</button>
+        <h1 id="welcome">Đang tải...</h1>
+        <button onclick="hit()">BẤM ĐỂ ĐUA TOP!</button>
+
+        <div class="leaderboard">
+            <h3 style="text-align: center;">BẢNG XẾP HẠNG</h3>
+            <div id="list"></div>
+        </div>
     </div>
 
     <script>
-        // Lấy số click cũ đã lưu trong máy (nếu có)
-        let clickCount = localStorage.getItem('myClicks') || 0;
-        document.getElementById('count').innerText = clickCount;
+        const firebaseConfig = {   
+            apiKey: "AIzaSyCKHlOL2L63aocA-pnSUk8BA0VrO8sFXSA",
+            authDomain: "clickpvp-962a4.firebaseapp.com",
+            projectId: "clickpvp-962a4",
+            storageBucket: "clickpvp-962a4.firebasestorage.app",
+            messagingSenderId: "563660970181",
+            appId: "1:563660970181:web:eb1be905b034e18543b8ac"
+        };
+        // -----------------------------------------------------------
 
-        function increment() {
-            clickCount++;
-            updateDisplay();
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        let myName = localStorage.getItem('username');
+        if (!myName) {
+            myName = prompt("Tên bạn là gì để đua TOP?");
+            if (myName) localStorage.setItem('username', myName);
+            else myName = "Người lạ";
+        }
+        document.getElementById('welcome').innerText = "Chào " + myName + "!";
+
+        function hit() {
+            db.ref('users/' + myName).transaction((current) => (current || 0) + 1);
         }
 
-        function reset() {
-            if(confirm("Bạn muốn xóa hết số click à?")) {
-                clickCount = 0;
-                updateDisplay();
-            }
-        }
-
-        function updateDisplay() {
-            document.getElementById('count').innerText = clickCount;
-            // Lưu vào bộ nhớ trình duyệt để khi load lại không bị mất
-            localStorage.setItem('myClicks', clickCount);
-        }
+        db.ref('users').on('value', (snapshot) => {
+            const data = snapshot.val();
+            let players = [];
+            for (let name in data) players.push({name, score: data[name]});
+            players.sort((a, b) => b.score - a.score);
+            
+            document.getElementById('list').innerHTML = players.map(p => 
+                `<div class="player"><span>${p.name}</span> <b>${p.score}</b></div>`
+            ).join('');
+        });
     </script>
-
 </body>
 </html>
