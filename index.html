@@ -8,7 +8,6 @@
     <style>
         body { font-family: sans-serif; text-align: center; background: #f0f2f5; padding-top: 50px; }
         .container { background: white; display: inline-block; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        #welcome { color: #333; }
         button { padding: 20px 40px; font-size: 20px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 10px; transition: 0.2s; }
         button:active { transform: scale(0.95); }
         .leaderboard { margin-top: 30px; text-align: left; width: 250px; margin-left: auto; margin-right: auto; }
@@ -19,44 +18,35 @@
     <div class="container">
         <h1 id="welcome">Đang tải...</h1>
         <button onclick="hit()">BẤM ĐỂ ĐUA TOP!</button>
-
         <div class="leaderboard">
             <h3 style="text-align: center;">BẢNG XẾP HẠNG</h3>
             <div id="list"></div>
         </div>
     </div>
-
     <script>
         const firebaseConfig = {   
             apiKey: "AIzaSyCKHlOL2L63aocA-pnSUk8BA0VrO8sFXSA",
-            authDomain: "clickpvp-962a4.firebaseapp.com",
+            authDomain: "://firebaseapp.com",
             projectId: "clickpvp-962a4",
             storageBucket: "clickpvp-962a4.firebasestorage.app",
             messagingSenderId: "563660970181",
             appId: "1:563660970181:web:eb1be905b034e18543b8ac"
         };
-
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-        
-        let myName = localStorage.getItem('username');
-        if (!myName) {
-            myName = prompt("Tên bạn là gì để đua TOP?");
-            if (myName) localStorage.setItem('username', myName);
-            else myName = "Người lạ " + Math.floor(Math.random() * 100);
+        let myName = localStorage.getItem('username') || prompt("Tên bạn là gì để đua TOP?");
+        if (myName) {
+            localStorage.setItem('username', myName);
+            document.getElementById('welcome').innerText = "Chào " + myName + "!";
         }
-        document.getElementById('welcome').innerText = "Chào " + myName + "!";
-
         function hit() {
             db.ref('users/' + myName).transaction((current) => (current || 0) + 1);
         }
-
         db.ref('users').on('value', (snapshot) => {
             const data = snapshot.val();
             let players = [];
             for (let name in data) players.push({name, score: data[name]});
             players.sort((a, b) => b.score - a.score);
-            
             document.getElementById('list').innerHTML = players.map(p => 
                 `<div class="player"><span>${p.name}</span> <b>${p.score}</b></div>`
             ).join('');
