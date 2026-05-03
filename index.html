@@ -41,11 +41,11 @@
             localStorage.setItem('username', myName);
             document.getElementById('welcome').innerText = "Chào " + myName + "!";
         }
-        function hit() {
+        window.hit = function() {
             db.ref('users/' + myName).transaction((current) => (current || 0) + 1);
         }
         db.ref('users').on('value', (snapshot) => {
-            const data = snapshot.val();
+            const data = snapshot.val() || {};
             let players = [];
             for (let name in data) players.push({name, score: data[name]});
             players.sort((a, b) => b.score - a.score);
@@ -53,6 +53,7 @@
                 `<div class="player"><span>${p.name}</span> <b>${p.score}</b></div>`
             ).join('');
         });
+    };
     </script>
 </body>
 </html>
